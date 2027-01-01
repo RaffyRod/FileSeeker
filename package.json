@@ -1,0 +1,20 @@
+{
+    "name": "fileseeker",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Explorador de archivos Android",
+    "scripts": {
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "prepare": "husky"
+    },
+    "engines": {
+        "node": ">=20"
+    },
+    "devDependencies": {
+        "@prettier/plugin-xml": "^3.4.2",
+        "@scalar/kotlin-fmt": "^0.5.0",
+        "husky": "^9.1.7",
+        "prettier": "^3.10.3"
+    }
+}

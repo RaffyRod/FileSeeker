@@ -6,11 +6,11 @@ import android.widget.Button
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import java.io.File
 import org.videolan.libvlc.LibVLC
 import org.videolan.libvlc.Media
 import org.videolan.libvlc.MediaPlayer
 import org.videolan.libvlc.util.VLCVideoLayout
-import java.io.File
 
 class PlayerActivity : AppCompatActivity() {
     private lateinit var libVlc: LibVLC
@@ -30,11 +30,16 @@ class PlayerActivity : AppCompatActivity() {
         player = MediaPlayer(libVlc)
         player.attachViews(findViewById<VLCVideoLayout>(R.id.video), null, false, false)
         player.setEventListener { event ->
-            if (event.type == MediaPlayer.Event.TimeChanged || event.type == MediaPlayer.Event.LengthChanged) {
+            if (
+                event.type == MediaPlayer.Event.TimeChanged ||
+                    event.type == MediaPlayer.Event.LengthChanged
+            ) {
                 runOnUiThread { syncSeek() }
             }
             if (event.type == MediaPlayer.Event.Playing) runOnUiThread { toggle.text = "Pausa" }
-            if (event.type == MediaPlayer.Event.Paused || event.type == MediaPlayer.Event.EndReached) {
+            if (
+                event.type == MediaPlayer.Event.Paused || event.type == MediaPlayer.Event.EndReached
+            ) {
                 runOnUiThread { toggle.text = "Reproducir" }
             }
         }
@@ -47,17 +52,22 @@ class PlayerActivity : AppCompatActivity() {
         toggle.setOnClickListener {
             if (player.isPlaying) player.pause() else player.play()
         }
-        seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) = Unit
-            override fun onStartTrackingTouch(bar: SeekBar?) {
-                dragging = true
-            }
-            override fun onStopTrackingTouch(bar: SeekBar?) {
-                val length = player.length
-                if (length > 0) player.time = length * seek.progress / 1000
-                dragging = false
-            }
-        })
+        seek.setOnSeekBarChangeListener(
+            object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) =
+                    Unit
+
+                override fun onStartTrackingTouch(bar: SeekBar?) {
+                    dragging = true
+                }
+
+                override fun onStopTrackingTouch(bar: SeekBar?) {
+                    val length = player.length
+                    if (length > 0) player.time = length * seek.progress / 1000
+                    dragging = false
+                }
+            },
+        )
     }
 
     private fun syncSeek() {

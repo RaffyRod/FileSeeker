@@ -1,0 +1,9 @@
+node_modules
+package-lock.json
+android/.gradle
+android/build
+android/app/build
+android/local.properties
+android/.kotlin
+android/gradle/wrapper/gradle-wrapper.jar
+*.apk

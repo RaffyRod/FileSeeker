@@ -1,0 +1,15 @@
+{
+    "printWidth": 100,
+    "tabWidth": 4,
+    "endOfLine": "lf",
+    "plugins": ["@prettier/plugin-xml", "./scripts/prettier-plugin-kotlin.mjs"],
+    "overrides": [
+        {
+            "files": "*.xml",
+            "options": {
+                "tabWidth": 4,
+                "xmlWhitespaceSensitivity": "ignore"
+            }
+        }
+    ]
+}
