@@ -46,4 +46,14 @@
             android:textSize="13sp"
         />
     </LinearLayout>
+
+    <Button
+        android:id="@+id/actions"
+        style="@style/Widget.FileSeeker.Button.Secondary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:minWidth="72dp"
+        android:text="Más"
+    />
 </LinearLayout>

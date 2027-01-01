@@ -1,6 +1,7 @@
 package com.fileseeker.app
 
 import android.Manifest
+import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -43,6 +44,8 @@ class MainActivity : AppCompatActivity() {
             EntryAdapter(
                 onOpen = { openEntry(it) },
                 onLong = { entry -> showActions(entry) },
+                onActions = { entry -> showActions(entry) },
+                onShare = { entry -> share(entry) },
             )
         findViewById<RecyclerView>(R.id.list).apply {
             layoutManager = LinearLayoutManager(this@MainActivity)
@@ -60,6 +63,7 @@ class MainActivity : AppCompatActivity() {
             trashMode = true
             refresh()
         }
+        findViewById<Button>(R.id.emptyTrash).setOnClickListener { confirmEmptyTrash() }
         findViewById<EditText>(R.id.search)
             .addTextChangedListener(
                 object : TextWatcher {
@@ -134,7 +138,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refresh() {
-        val items = if (trashMode) trash.items() else FileCatalog.visible(currentDir, query)
+        val items =
+            if (trashMode) {
+                trash.items().filter { file ->
+                    query.text.isBlank() ||
+                        trash.originalName(file).contains(query.text, ignoreCase = true)
+                }
+            } else {
+                FileCatalog.visible(currentDir, query)
+            }
+        adapter.trashNames = trashMode
         adapter.submit(items)
         findViewById<TextView>(R.id.location).text =
             if (trashMode) {
@@ -144,7 +157,16 @@ class MainActivity : AppCompatActivity() {
                     "Almacenamiento interno"
                 }
             }
-        findViewById<TextView>(R.id.summary).text = "${items.size} elementos"
+        findViewById<TextView>(R.id.summary).text =
+            if (trashMode && trash.items().isEmpty()) {
+                "La papelera está vacía"
+            } else {
+                "${items.size} elementos"
+            }
+        findViewById<Button>(R.id.emptyTrash).visibility =
+            if (trashMode) View.VISIBLE else View.GONE
+        findViewById<Button>(R.id.filters).visibility = if (trashMode) View.GONE else View.VISIBLE
+        findViewById<Button>(R.id.sort).visibility = if (trashMode) View.GONE else View.VISIBLE
         findViewById<Button>(R.id.up).visibility =
             if (!trashMode && currentDir != rootDir) View.VISIBLE else View.GONE
         styleTab(findViewById(R.id.tabExplore), !trashMode)
@@ -160,7 +182,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun openEntry(file: File) {
         if (trashMode) {
-            restore(file)
+            showActions(file)
             return
         }
         if (file.isDirectory) {
@@ -189,14 +211,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showActions(file: File) {
+        val title = adapter.displayName(file)
         if (trashMode) {
             AlertDialog.Builder(this)
-                .setTitle(file.name)
+                .setTitle(title)
                 .setItems(arrayOf("Restaurar", "Eliminar para siempre")) { _, which ->
                     if (which == 0) {
                         restore(file)
                     } else {
-                        trash.deleteForever(file)
+                        if (!trash.deleteForever(file)) {
+                            Toast.makeText(
+                                    this,
+                                    "No se pudo eliminar",
+                                    Toast.LENGTH_SHORT,
+                                )
+                                .show()
+                        }
                         refresh()
                     }
                 }
@@ -204,7 +234,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         AlertDialog.Builder(this)
-            .setTitle(file.name)
+            .setTitle(title)
             .setItems(arrayOf("Abrir", "Compartir", "Mover a la papelera")) { _, which ->
                 when (which) {
                     0 -> openEntry(file)
@@ -226,7 +256,10 @@ class MainActivity : AppCompatActivity() {
                 .setType(FileTypes.mime(file))
                 .putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        startActivity(Intent.createChooser(intent, "Compartir"))
+        intent.clipData = ClipData.newUri(contentResolver, adapter.displayName(file), uri)
+        val chooser = Intent.createChooser(intent, "Compartir")
+        chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        startActivity(chooser)
     }
 
     private fun moveToTrash(file: File) {
@@ -243,6 +276,24 @@ class MainActivity : AppCompatActivity() {
         } else if (!file.name.endsWith(".origen")) {
             Toast.makeText(this, "No se pudo restaurar", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun confirmEmptyTrash() {
+        if (trash.items().isEmpty()) {
+            Toast.makeText(this, "La papelera está vacía", Toast.LENGTH_SHORT).show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Vaciar papelera")
+            .setMessage("Esto borra para siempre los archivos de la papelera.")
+            .setPositiveButton("Borrar") { _, _ ->
+                if (!trash.empty()) {
+                    Toast.makeText(this, "No se pudo vaciar la papelera", Toast.LENGTH_SHORT).show()
+                }
+                refresh()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 
     private fun goUp() {

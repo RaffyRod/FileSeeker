@@ -9,8 +9,8 @@ Explorador de archivos para Android 📱, en teléfono y tablet.
 - 🎛️ Filtrar por tipo, fecha y tamaño
 - ↕️ Ordenar por nombre, fecha o tamaño
 - 📂 Abrir archivos
-- 🗑️ Mover archivos a la papelera, restaurarlos o eliminarlos para siempre
-- 📤 Compartir con WhatsApp, correo, Drive u otra app instalada
+- 🗑️ Mover archivos a la papelera, restaurarlos, eliminarlos para siempre o vaciarla con Vaciar papelera
+- 📤 Compartir un archivo con el botón Compartir, hacia WhatsApp, correo, Drive u otra app instalada
 - 🎬 Reproducir audio y video con VLC, sin convertir el archivo
 - 🌗 Cambiar entre tema oscuro y claro
 
