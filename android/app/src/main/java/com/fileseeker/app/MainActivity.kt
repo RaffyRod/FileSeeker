@@ -9,6 +9,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
@@ -31,6 +33,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var trash: TrashStore
     private var query = BrowseQuery()
     private var trashMode = false
+    private var refreshId = 0
+    private val searchHandler = Handler(Looper.getMainLooper())
+    private val searchRefresh = Runnable { refresh() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeStore.applySaved(this)
@@ -83,7 +88,8 @@ class MainActivity : AppCompatActivity() {
 
                     override fun afterTextChanged(s: Editable?) {
                         query = query.copy(text = s?.toString().orEmpty())
-                        refresh()
+                        searchHandler.removeCallbacks(searchRefresh)
+                        searchHandler.postDelayed(searchRefresh, 300)
                     }
                 },
             )
@@ -137,40 +143,61 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onDestroy() {
+        searchHandler.removeCallbacks(searchRefresh)
+        refreshId += 1
+        super.onDestroy()
+    }
+
     private fun refresh() {
-        val items =
-            if (trashMode) {
-                trash.items().filter { file ->
-                    query.text.isBlank() ||
-                        trash.originalName(file).contains(query.text, ignoreCase = true)
-                }
-            } else {
-                FileCatalog.visible(currentDir, query)
-            }
-        adapter.trashNames = trashMode
-        adapter.submit(items)
+        searchHandler.removeCallbacks(searchRefresh)
+        val id = refreshId + 1
+        refreshId = id
+        val trashModeNow = trashMode
+        val directory = currentDir
+        val activeQuery = query
         findViewById<TextView>(R.id.location).text =
-            if (trashMode) {
+            if (trashModeNow) {
                 "Papelera"
             } else {
-                currentDir.absolutePath.removePrefix(rootDir.absolutePath).ifBlank {
+                directory.absolutePath.removePrefix(rootDir.absolutePath).ifBlank {
                     "Almacenamiento interno"
                 }
             }
-        findViewById<TextView>(R.id.summary).text =
-            if (trashMode && trash.items().isEmpty()) {
-                "La papelera está vacía"
-            } else {
-                "${items.size} elementos"
-            }
+        findViewById<TextView>(R.id.summary).text = "Buscando…"
         findViewById<Button>(R.id.emptyTrash).visibility =
-            if (trashMode) View.VISIBLE else View.GONE
-        findViewById<Button>(R.id.filters).visibility = if (trashMode) View.GONE else View.VISIBLE
-        findViewById<Button>(R.id.sort).visibility = if (trashMode) View.GONE else View.VISIBLE
+            if (trashModeNow) View.VISIBLE else View.GONE
+        findViewById<Button>(R.id.filters).visibility =
+            if (trashModeNow) View.GONE else View.VISIBLE
+        findViewById<Button>(R.id.sort).visibility = if (trashModeNow) View.GONE else View.VISIBLE
         findViewById<Button>(R.id.up).visibility =
-            if (!trashMode && currentDir != rootDir) View.VISIBLE else View.GONE
-        styleTab(findViewById(R.id.tabExplore), !trashMode)
-        styleTab(findViewById(R.id.tabTrash), trashMode)
+            if (!trashModeNow && directory != rootDir) View.VISIBLE else View.GONE
+        styleTab(findViewById(R.id.tabExplore), !trashModeNow)
+        styleTab(findViewById(R.id.tabTrash), trashModeNow)
+        Thread {
+            val items =
+                if (trashModeNow) {
+                    trash.items().filter { file ->
+                        activeQuery.text.isBlank() ||
+                            trash.originalName(file).contains(activeQuery.text, ignoreCase = true)
+                    }
+                } else {
+                    FileCatalog.visible(directory, activeQuery)
+                }
+            val trashEmpty = trashModeNow && trash.items().isEmpty()
+            runOnUiThread {
+                if (id != refreshId || isDestroyed) return@runOnUiThread
+                adapter.trashNames = trashModeNow
+                adapter.submit(items)
+                findViewById<TextView>(R.id.summary).text =
+                    if (trashEmpty) {
+                        "La papelera está vacía"
+                    } else {
+                        "${items.size} elementos"
+                    }
+            }
+        }
+            .start()
     }
 
     private fun styleTab(button: Button, active: Boolean) {

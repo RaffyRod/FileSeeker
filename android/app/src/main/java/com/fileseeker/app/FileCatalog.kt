@@ -7,29 +7,46 @@ import java.util.Locale
 
 object FileCatalog {
     fun visible(directory: File, query: BrowseQuery): List<File> {
-        val source =
-            if (query.searching) {
-                directory.walkTopDown().maxDepth(6).filter { it != directory }.toList()
-            } else {
-                directory.listFiles()?.toList().orEmpty()
+        val matches = mutableListOf<File>()
+        if (query.searching) {
+            collect(directory, query, depth = 1, matches)
+        } else {
+            directory.listFiles()?.forEach { file ->
+                if (matches(file, query)) matches.add(file)
             }
-        return source
-            .filter { file ->
-                if (query.text.isNotBlank() && !file.name.contains(query.text, ignoreCase = true)) {
-                    return@filter false
-                }
-                if (file.isDirectory) {
-                    return@filter !query.searching ||
-                        query.text.isNotBlank() &&
-                            query.type.isBlank() &&
-                            query.date.isBlank() &&
-                            query.size.isBlank()
-                }
-                matchesType(file, query.type) &&
-                    matchesDate(file, query.date) &&
-                    matchesSize(file, query.size)
-            }
-            .sortedWith(compare(query.sort))
+        }
+        return matches.sortedWith(compare(query.sort))
+    }
+
+    private fun collect(
+        directory: File,
+        query: BrowseQuery,
+        depth: Int,
+        matches: MutableList<File>,
+    ) {
+        if (depth >= 6) return
+        val children = directory.listFiles() ?: return
+        for (file in children) {
+            if (file.isDirectory && file.name == "Android") continue
+            if (matches(file, query)) matches.add(file)
+            if (file.isDirectory) collect(file, query, depth + 1, matches)
+        }
+    }
+
+    private fun matches(file: File, query: BrowseQuery): Boolean {
+        if (query.text.isNotBlank() && !file.name.contains(query.text, ignoreCase = true)) {
+            return false
+        }
+        if (file.isDirectory) {
+            return !query.searching ||
+                query.text.isNotBlank() &&
+                    query.type.isBlank() &&
+                    query.date.isBlank() &&
+                    query.size.isBlank()
+        }
+        return matchesType(file, query.type) &&
+            matchesDate(file, query.date) &&
+            matchesSize(file, query.size)
     }
 
     private fun matchesType(file: File, type: String): Boolean {
