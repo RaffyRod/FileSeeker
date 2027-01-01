@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <resources>
-    <color name="page">#10161D</color>
+    <color name="page">#0C1418</color>
     <color name="ink">#F7F9FB</color>
     <color name="muted">#D5DEE8</color>
     <color name="surface">#1A2430</color>
-    <color name="line">#29FFFFFF</color>
+    <color name="glass">#B31C2A34</color>
+    <color name="glass_line">#66FFFFFF</color>
+    <color name="line">#33FFFFFF</color>
     <color name="accent">#8FD4CE</color>
     <color name="accent_ink">#0D2422</color>
-    <color name="icon_bg">#24343A</color>
+    <color name="icon_bg">#9924343A</color>
     <color name="icon_ink">#E7F6F4</color>
+    <color name="orb">#883D8F88</color>
+    <color name="orb_soft">#668FD4CE</color>
+    <color name="orb_fade">#000C1418</color>
 </resources>

@@ -4,7 +4,7 @@
         <item name="colorPrimary">@color/accent</item>
         <item name="colorOnPrimary">@color/accent_ink</item>
         <item name="android:colorBackground">@color/page</item>
-        <item name="android:windowBackground">@color/page</item>
+        <item name="android:windowBackground">@drawable/bg_page</item>
         <item name="android:textColorPrimary">@color/ink</item>
         <item name="android:textColorSecondary">@color/muted</item>
         <item name="android:statusBarColor">@color/page</item>
@@ -38,7 +38,7 @@
         name="Widget.FileSeeker.Button.Secondary"
         parent="Widget.Material3.Button.OutlinedButton"
     >
-        <item name="backgroundTint">@color/surface</item>
+        <item name="backgroundTint">@color/glass</item>
         <item name="android:textColor">@color/ink</item>
         <item name="strokeColor">@color/line</item>
         <item name="cornerRadius">16dp</item>

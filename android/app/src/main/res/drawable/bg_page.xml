@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/page" />
+    <item
+        android:width="280dp"
+        android:height="280dp"
+        android:gravity="top|left"
+        android:left="-70dp"
+        android:top="-80dp"
+        android:drawable="@drawable/orb_primary"
+    />
+    <item
+        android:width="240dp"
+        android:height="240dp"
+        android:gravity="top|right"
+        android:right="-70dp"
+        android:top="120dp"
+        android:drawable="@drawable/orb_secondary"
+    />
+    <item
+        android:width="220dp"
+        android:height="220dp"
+        android:gravity="bottom|left"
+        android:left="40dp"
+        android:bottom="40dp"
+        android:drawable="@drawable/orb_primary"
+    />
+</layer-list>

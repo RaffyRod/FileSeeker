@@ -11,6 +11,10 @@ android/app/build
 android/local.properties
 android/.kotlin
 *.apk
+FileSeeker.apk
+emulator-*.png
+icon-tiny.jpg
+app-tiny.jpg
 
 # Editor
 .vscode/

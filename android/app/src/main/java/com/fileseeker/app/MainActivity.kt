@@ -152,7 +152,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun styleTab(button: Button, active: Boolean) {
-        val background = if (active) R.color.accent else R.color.surface
+        val background = if (active) R.color.accent else R.color.glass
         val text = if (active) R.color.accent_ink else R.color.ink
         button.backgroundTintList = ColorStateList.valueOf(getColor(background))
         button.setTextColor(getColor(text))
