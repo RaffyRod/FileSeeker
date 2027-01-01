@@ -350,14 +350,14 @@ class MainActivity : AppCompatActivity() {
             .setItems(labels) { _, which ->
                 query =
                     when (which) {
-                        0 -> query.copy(type = "imagen")
-                        1 -> query.copy(type = "video")
-                        2 -> query.copy(type = "audio")
-                        3 -> query.copy(type = "documento")
-                        4 -> query.copy(date = "hoy")
-                        5 -> query.copy(date = "7d")
-                        6 -> query.copy(date = "30d")
-                        7 -> query.copy(size = "s")
+                        0 -> query.copy(type = "imagen", date = "", size = "")
+                        1 -> query.copy(type = "video", date = "", size = "")
+                        2 -> query.copy(type = "audio", date = "", size = "")
+                        3 -> query.copy(type = "documento", date = "", size = "")
+                        4 -> query.copy(type = "", date = "hoy", size = "")
+                        5 -> query.copy(type = "", date = "7d", size = "")
+                        6 -> query.copy(type = "", date = "30d", size = "")
+                        7 -> query.copy(type = "", date = "", size = "s")
                         else -> query.copy(type = "", date = "", size = "")
                     }
                 refresh()
