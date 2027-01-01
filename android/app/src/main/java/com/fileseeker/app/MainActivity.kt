@@ -3,6 +3,7 @@ package com.fileseeker.app
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -34,6 +35,7 @@ class MainActivity : AppCompatActivity() {
         ThemeStore.applySaved(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        ScreenInsets.apply(findViewById(R.id.root), (16 * resources.displayMetrics.density).toInt())
         rootDir = Environment.getExternalStorageDirectory()
         currentDir = rootDir
         trash = TrashStore(File(filesDir, "papelera").apply { mkdirs() }, rootDir)
@@ -145,6 +147,15 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.summary).text = "${items.size} elementos"
         findViewById<Button>(R.id.up).visibility =
             if (!trashMode && currentDir != rootDir) View.VISIBLE else View.GONE
+        styleTab(findViewById(R.id.tabExplore), !trashMode)
+        styleTab(findViewById(R.id.tabTrash), trashMode)
+    }
+
+    private fun styleTab(button: Button, active: Boolean) {
+        val background = if (active) R.color.accent else R.color.surface
+        val text = if (active) R.color.accent_ink else R.color.ink
+        button.backgroundTintList = ColorStateList.valueOf(getColor(background))
+        button.setTextColor(getColor(text))
     }
 
     private fun openEntry(file: File) {

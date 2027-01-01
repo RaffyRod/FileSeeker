@@ -22,6 +22,10 @@ class PlayerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_player)
+        ScreenInsets.apply(
+            findViewById(R.id.playerRoot),
+            (12 * resources.displayMetrics.density).toInt(),
+        )
         val path = intent.getStringExtra(EXTRA_PATH) ?: return finish()
         findViewById<TextView>(R.id.playerTitle).text = File(path).name
         seek = findViewById(R.id.seek)

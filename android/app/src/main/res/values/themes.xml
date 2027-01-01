@@ -1,11 +1,47 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <resources>
     <style name="Theme.FileSeeker" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">#1B5F5B</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/accent_ink</item>
+        <item name="android:colorBackground">@color/page</item>
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:statusBarColor">@color/page</item>
+        <item name="android:navigationBarColor">@color/page</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="materialButtonStyle">@style/Widget.FileSeeker.Button</item>
+        <item name="alertDialogTheme">@style/Theme.FileSeeker.Dialog</item>
     </style>
+
+    <style name="Theme.FileSeeker.Dialog" parent="Theme.Material3.DayNight.Dialog.Alert">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:windowBackground">@color/surface</item>
+    </style>
+
     <style name="Theme.FileSeeker.Player" parent="Theme.FileSeeker">
         <item name="android:windowBackground">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Widget.FileSeeker.Button" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/accent</item>
+        <item name="android:textColor">@color/accent_ink</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+
+    <style
+        name="Widget.FileSeeker.Button.Secondary"
+        parent="Widget.Material3.Button.OutlinedButton"
+    >
+        <item name="backgroundTint">@color/surface</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="strokeColor">@color/line</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="android:minHeight">48dp</item>
     </style>
 </resources>
